@@ -1,0 +1,6 @@
+id: customizerentities
+name: CustomiZer-Geyser
+main: fr.elias.customizer.geyser.EntityExtension
+api: 2.12.1
+version: 1.0.0
+authors: [CustomiZerMC]

@@ -1,0 +1,29 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent><groupId>fr.elias</groupId><artifactId>customizer-geyser-parent</artifactId><version>BETA-2.4</version></parent>
+  <artifactId>customizer-geyser</artifactId>
+  <properties><maven.compiler.release>21</maven.compiler.release></properties>
+  <dependencies>
+    <dependency><groupId>org.geysermc.geyser</groupId><artifactId>api</artifactId><version>2.12.1-20261123.154558-36</version><scope>provided</scope></dependency>
+    <dependency><groupId>fr.elias</groupId><artifactId>customizer-geyser-bridge</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version><scope>test</scope></dependency>
+    <dependency><groupId>org.mockito</groupId><artifactId>mockito-core</artifactId><version>5.19.0</version><scope>test</scope></dependency>
+  </dependencies>
+  <build>
+    <finalName>CustomiZer-Geyser</finalName>
+    <plugins>
+      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.14.0</version></plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-shade-plugin</artifactId><version>3.5.3</version>
+        <executions><execution><phase>package</phase><goals><goal>shade</goal></goals>
+          <configuration><createDependencyReducedPom>false</createDependencyReducedPom>
+            <filters><filter><artifact>fr.elias:customizer-geyser-bridge</artifact>
+              <includes><include>fr/elias/customiZer/api/bedrock/**</include></includes>
+            </filter></filters>
+          </configuration>
+        </execution></executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>
