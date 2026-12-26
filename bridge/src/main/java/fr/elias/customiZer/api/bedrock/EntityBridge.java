@@ -30,6 +30,8 @@ public final class EntityBridge {
     }
 
     public interface Geyser {
+        default String textProfile(String uuid) { return ""; }
+
         String getVersion();
 
         String[] getRegistered();
