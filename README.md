@@ -2,6 +2,8 @@
 
 Install this extension when Geyser-Spigot and CustomiZer run inside the **same Paper server process**. One CustomiZer entity definition supplies both editions. Paper owns the mob, hitbox, interactions, targeting, drops and persistence. Java uses its ItemDisplay rig. Bedrock uses a registered client entity with geometry and animation data from the same model.
 
+**Download:** [latest release](https://github.com/CustomiZerMC/CutomiZer-Geyser/releases/latest) (`CustomiZer-Geyser.jar`). Needs CustomiZer 1.2 or newer and Geyser-Spigot 2.12.1 or 2.13. This extension is only for animated entities: CustomiZer's Bedrock items, blocks, armor and GUIs work without it. On a Velocity network, the [CZNetworkVelocity](https://github.com/CustomiZerMC/CZNetworkVelocity) add-on installs CustomiZer's Bedrock packs into Geyser-Velocity; this extension is not needed on the proxy for those.
+
 ## Install
 
 1. Stop the server in Pterodactyl. Place `CustomiZer.jar`, PacketEvents and Geyser-Spigot in `/home/container/plugins/`. Keep Floodgate installed if your Geyser authentication mode uses it. The plugin builds against Paper 1.21.8 and Java 21. For a 1.21.x backend with Geyser 2.12.1 build 1308, install a ViaVersion build that lets the backend accept Geyser's Java protocol. Confirm that a Bedrock player can join the ordinary server first. [Geyser Paper setup](https://geysermc.org/wiki/geyser/setup/?host=self&platform=paper)
@@ -40,6 +42,13 @@ The resulting Bedrock IDs are `customizer:sentinel` and `customizer:frost_guard`
 - **Playback.** The existing Paper controller resolves movement, combat, interaction, death and manual animation priorities. Accepted state changes update one Molang integer, including a repeat bit for consecutive plays of the same clip. The extension schedules public entity-cache lookups for tracking Bedrock connections and checks both UUID and definition before updating a property. Bedrock evaluates position, rotation and scale keys locally, with speed, looping, hold and transition data. Movement, visibility, targeting and interaction packets continue to identify the original server mob.
 - **Cleanup.** Chunk unload and removal discard Paper identity snapshots. Chunk restoration reuses the persistent mob UUID. Geyser retains each connection's entity lifecycle and removes its entity with the Java base. Disconnect drops the connection from extension tracking. Shutdown clears the local bridge endpoints. Geyser's extension config is `extensions/customizerentities/config.properties` under its data folder. Set `enabled=false` and restart to disable this integration.
 
+## Geyser on another host
+
+The usual setup is Geyser-Spigot in the same Paper server. If Geyser runs elsewhere, the extension can still keep CustomiZer's Bedrock files up to date:
+
+- **Files.** Serve `plugins/CustomiZer/import_export/geyser_output/` from an HTTPS directory (allow GET for `.customizer-managed.properties`, the generated `.mcpack` files, `customizer_items_*.json` and `customizer_blocks_combined.json`; no redirects, no index caching). On the Geyser host set `remote-url=https://…/` in `extensions/customizerentities/config.properties`, and `CUSTOMIZER_SYNC_TOKEN` in Geyser's environment if the origin needs a bearer token. The extension polls every 30 seconds, checks the index and SHA-256 hashes, installs changed files and never overwrites files edited locally. Restart Geyser once after the first install; later texture-only changes need a client reconnect. Clear `remote-url` and restart to stop.
+- **Sessions.** For one Paper backend paired with one Geyser, set the same `CUSTOMIZER_SESSION_PORT` and `CUSTOMIZER_SESSION_KEY` (a random secret of 32+ characters) in both processes. Geyser listens on 127.0.0.1 and Paper connects to 127.0.0.1; across machines, use an authenticated SSH tunnel. Never expose this port directly. Leave both unset when Geyser runs in the same server.
+
 ## Troubleshooting
 
 | Symptom | Check |
@@ -54,7 +63,7 @@ The resulting Bedrock IDs are `customizer:sentinel` and `customizer:frost_guard`
 
 ## Compatibility and verification
 
-The extension targets the experimental **Geyser API 2.12.1** on Java 21. The build pins the API snapshot used for verification. Geyser's official 2.12.1 build 1308 standalone loader accepted the extension and registered two definitions from the pack produced by the Paper exporter. The tests cover pack content, per-instance spawn selection, initial and repeated animation events, isolation from vanilla spawns and stale revisions, disconnect/reconnect, and Paper chunk restoration. The integration is intended for Geyser-Spigot in the same Paper JVM. A separate proxy or standalone process lacks a bridge to the plugin. [Geyser API documentation](https://geysermc.org/wiki/geyser/custom-entities/)
+The extension builds against the experimental **Geyser API 2.12.1** on Java 21 and runs on Geyser 2.12.1 and 2.13. The build pins the API snapshot used for verification. Version 1.0.0 was checked on Paper 26.2 with Geyser-Spigot 2.13.0-b1357: the extension enabled, registered all 13 CustomiZer entity types and `/cz entity bedrock status` reported nothing missing or changed. Earlier builds listened to `GeyserLoadResourcePacksEvent`, which Geyser 2.13 removed, and stopped Geyser from loading; startup pack handling now uses `GeyserDefineResourcePacksEvent`. Geyser's official 2.12.1 build 1308 standalone loader accepted the extension and registered two definitions from the pack produced by the Paper exporter. The tests cover pack content, per-instance spawn selection, initial and repeated animation events, isolation from vanilla spawns and stale revisions, disconnect/reconnect, and Paper chunk restoration. The integration is intended for Geyser-Spigot in the same Paper JVM. A separate proxy or standalone process lacks a bridge to the plugin. [Geyser API documentation](https://geysermc.org/wiki/geyser/custom-entities/)
 
 Clients entering tracking range partway through a clip start that clip locally from its beginning. Bedrock death visuals end when Geyser removes the underlying Java entity. Per-instance alternate rigs require their own exported definition for Bedrock. The existing Java in-game rig preview uses ItemDisplays. Visual alignment, animation timing, client interaction and production throughput still require a real Java/Bedrock multiplayer acceptance run. The tests establish no player or entity capacity limit.
 
@@ -62,4 +71,4 @@ Build this standalone extension with Java 21 and mvn -B clean verify. The output
 
 
 ## Source provenance
-Imported from CustomiZerMC/CustomiZerMC-Plugin commit cef68d46a276599e269fa0cdafffc075481fd950. EntityBridge.java is the unchanged shared JMX protocol; keep it synchronized with the Paper plugin when changing the bridge.
+Synchronized with CustomiZerMC/CustomiZerMC-Plugin commit 5ce0fa55 (the `CustomiZer-Geyser` module and the `fr.elias.customiZer.api.bedrock` package of `customizer-api`). The bridge classes (`EntityBridge`, `ManagedBedrockFiles`, `SessionLink`) are the shared protocol with the Paper plugin; keep them identical to the plugin's copy when changing the bridge.
